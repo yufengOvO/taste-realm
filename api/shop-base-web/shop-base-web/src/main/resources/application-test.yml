@@ -1,6 +1,6 @@
 ## 端口号配置
 #server:
-#  port: ${SERVER_PORT:8089}
+#  port: ${SERVER_PORT:8088}
 ## 数据库连接配置（通过环境变量或 .env 读取）
 #spring:
 #  datasource:

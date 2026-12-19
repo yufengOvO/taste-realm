@@ -24,7 +24,7 @@
                     <el-form-item prop="orderNum" label="分类序号:">
                         <el-input type="number" v-model="addModel.orderNum"></el-input>
                     </el-form-item>
-                    <el-upload  class="upload-demo" drag action="/api/api/upload/uploadImage" multiple :limit="1"
+                    <el-upload  class="upload-demo" drag :action="UPLOAD_IMAGE_URL" multiple :limit="1"
                         @success="handleAvatarSuccess" :before-upload="beforeAvatarUpload">
                         <i class="el-icon-upload"></i>
                         <div class="el-upload__text">将文件拖到此处，或<em>点击上传(只能上传一张哦)</em></div>
@@ -76,6 +76,7 @@ import { ElMessage, FormInstance } from "element-plus";
 
 // 导入接口api
 import { addCategoryApi, editCategoryApi, listApi, deleteCategoryApi } from '@/api/category/index'
+import { FILE_BASE_URL, UPLOAD_IMAGE_URL } from '@/http/index'
 
 // 引入枚举
 import { Title } from "@/type/BaseEnum";
@@ -122,7 +123,7 @@ const handleAvatarSuccess = (response: any, file: any, fileList: any) => {
     console.log(response, file, fileList);
     const dataUrl = response.data; // 提取 data 属性的值  
     console.log(dataUrl); // 在控制台上打印 data 的值  
-    addModel.categoryImg = "http://localhost:8088" + dataUrl
+    addModel.categoryImg = FILE_BASE_URL + dataUrl
     return dataUrl; // 返回 data 的值（如果需要的话）  
 
 };

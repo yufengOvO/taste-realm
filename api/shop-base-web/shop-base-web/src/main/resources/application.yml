@@ -3,7 +3,7 @@
 #    active: test
 # 端口号配置
 server:
-  port: ${SERVER_PORT:8089}
+  port: ${SERVER_PORT:8088}
 # 数据库连接配置（优先读取环境变量或 .env 文件）
 spring:
   config:

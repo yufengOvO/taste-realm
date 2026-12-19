@@ -83,7 +83,7 @@ mvn clean package
 java -jar shop-base-web/shop-base-web/target/shop-base-web.jar
 ```
 
-服务默认运行在 `http://localhost:8089`
+服务默认运行在 `http://localhost:8088`
 
 ---
 
@@ -285,7 +285,7 @@ java -jar shop-base-web/shop-base-web/target/shop-base-web.jar
 
 | 配置项 | 说明 | 默认值 |
 |--------|------|--------|
-| `server.port` | 服务端口 | 8089 |
+| `server.port` | 服务端口 | 8088 |
 | `spring.datasource.url` | 数据库连接 | jdbc:mysql://localhost:3306/usedShop |
 | `web.uploadpath` | 图片上传路径 | D:/images/ |
 | `spring.servlet.multipart.maxFileSize` | 最大上传文件大小 | 1024MB |

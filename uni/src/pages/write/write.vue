@@ -165,14 +165,14 @@
 
 
 	// 图片上传路径
-	const action = ref(http.baseUrl + "/api/upload/uploadImage")
+	const action = ref(http.uploadImageUrl)
 	// 存储图片路径
 	const imgUrl = ref([])
 	// 图片上传触发
 	const onChange = (res, index, lists, name) => {
 		// console.log(res.data)
 		let result = JSON.parse(res.data)
-		imgUrl.value.push(http.baseUrl + result.data)
+		imgUrl.value.push(http.fileBaseUrl + result.data)
 		// 把数组里面的图片转为逗号分隔的字符的一行数据
 		let url = ''
 		for (let k = 0; k < imgUrl.value.length; k++) {
@@ -204,7 +204,7 @@
 	};
 	const onSuccess = (response) => {
 		const dataUrl = JSON.parse(response); // 提取 data 属性的值  
-		addModel.video = "http://localhost:8088" + dataUrl.data; // 注意这里我添加了斜杠 /  
+		addModel.video = http.fileBaseUrl + dataUrl.data;
 		console.log(addModel.video);
 		// 返回 data 的值（如果需要的话）  
 		return dataUrl; // 这应该在打印和设置addModel.video之后  
@@ -217,7 +217,7 @@
 	const uploadFile = (file) => {
 		console.log(file),
 			uni.uploadFile({
-				url: "http://localhost:8088/api/upload/uploadImage",
+				url: http.uploadImageUrl,
 				// 修改为你的后端上传接口
 				filePath: String(file),
 				name: 'file',

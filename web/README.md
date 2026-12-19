@@ -105,7 +105,7 @@ cook_pc/
 
 - **Node.js**: >= 16.0.0
 - **npm**: >= 8.0.0 或 **yarn**: >= 1.22.0
-- **后端服务**: 需要配合后端 API 服务运行（默认端口 8089）
+- **后端服务**: 需要配合后端 API 服务运行（默认端口 8088）
 
 ## 部署步骤
 
@@ -129,20 +129,15 @@ yarn install
 pnpm install
 ```
 
-### 3. 配置后端地址
+### 3. 配置后端地址（`.env`）
 
-编辑 `vite.config.ts` 文件，修改代理配置指向你的后端服务：
+复制 `.env.example` 为 `.env`，按需修改后端地址：
 
-```typescript
-server: {
-  proxy: {
-    "/api": {
-      target: "http://localhost:8089",  // 修改为你的后端地址
-      changeOrigin: true,
-      rewrite: (path) => path.replace(/^\/api/, ""),
-    },
-  },
-},
+```env
+VITE_DEV_PORT=8080
+VITE_API_TARGET=http://localhost:8088
+VITE_API_BASE_URL=/api
+VITE_FILE_BASE_URL=http://localhost:8088
 ```
 
 ### 4. 开发环境运行
@@ -189,7 +184,7 @@ server {
 
     # 代理后端 API
     location /api {
-        proxy_pass http://localhost:8089;
+        proxy_pass http://localhost:8088;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -245,7 +240,7 @@ server {
     }
 
     location /api {
-        proxy_pass http://后端服务地址:8089;
+        proxy_pass http://后端服务地址:8088;
     }
 }
 ```

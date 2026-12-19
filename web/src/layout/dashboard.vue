@@ -32,7 +32,7 @@
                         </el-radio-group>
                     </el-form-item>
 
-                    <el-upload  class="upload-demo" drag action="/api/api/upload/uploadImage" multiple :limit="1"
+                    <el-upload  class="upload-demo" drag :action="UPLOAD_IMAGE_URL" multiple :limit="1"
                         @success="handleAvatarSuccess" :before-upload="beforeAvatarUpload">
                         <div >将文件拖到此处，或<em>点击上传(只能上传一张哦)</em></div>
                         <div  slot="tip">只能上传jpg/png文件</div>
@@ -92,6 +92,7 @@ import { ElMessage, FormInstance } from "element-plus";
 
 // 引入轮播管理api接口
 import { stopUserApi, getSwiperListApi, addSwiperApi, deleteSwiperApi } from "@/api/swiper/index";
+import { FILE_BASE_URL, UPLOAD_IMAGE_URL } from "@/http/index";
 
 
 //引入枚举
@@ -157,7 +158,7 @@ const handleAvatarSuccess = (response: any, file: any, fileList: any) => {
     console.log(response, file, fileList);
     const dataUrl = response.data; // 提取 data 属性的值  
     console.log(dataUrl); // 在控制台上打印 data 的值  
-    addModel.images = "http://localhost:8088" + dataUrl
+    addModel.images = FILE_BASE_URL + dataUrl
     return dataUrl; // 返回 data 的值（如果需要的话）  
 
 };

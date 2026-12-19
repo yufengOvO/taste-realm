@@ -134,12 +134,14 @@ npm run build:app
 
 ## 配置说明
 
-### API 配置
+### API 配置（`.env`）
 
-API 接口地址配置在 `src/common/http.js` 文件中，可以根据环境修改：
+复制 `.env.example` 为 `.env`，按环境配置后端地址（`src/common/http.js` 自动从 `.env` 读取）：
 
-- 开发环境：本地或测试服务器地址
-- 生产环境：正式服务器地址
+```env
+VITE_API_BASE_URL=http://localhost:8088
+VITE_FILE_BASE_URL=http://localhost:8088
+```
 
 ### 应用配置
 

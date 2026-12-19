@@ -4,10 +4,14 @@ import axios, {
     InternalAxiosRequestConfig
 } from "axios";
 import { ElMessage } from 'element-plus';
-//axios请求配置
+// 后端接口与文件地址（从 .env 读取）
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
+export const FILE_BASE_URL = (import.meta.env.VITE_FILE_BASE_URL || import.meta.env.VITE_API_TARGET || '').replace(/\/$/, '');
+export const UPLOAD_IMAGE_URL = `${API_BASE_URL}/api/upload/uploadImage`;
+
+// axios请求配置
 const config = {
-    // baseURL: 'http://localhost:8089',
-    baseURL: '/api',
+    baseURL: API_BASE_URL,
     timeout: 10000
 }
 //定义返回值类型--与后端返回值类ResultVo同

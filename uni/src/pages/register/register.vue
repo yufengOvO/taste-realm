@@ -33,6 +33,7 @@
 
 <script setup>
 	import {registerApi} from '../../api/user.js'
+	import http from '../../common/http.js'
 	import {
 		ref,
 		reactive
@@ -56,12 +57,12 @@
 		console.log(e)
 		//把用户选择的图片上传至服务器
 		uni.uploadFile({
-			url: `http://localhost:8088/api/upload/uploadImage`,
+			url: http.uploadImageUrl,
 			filePath: e.detail.avatarUrl,
 			name: 'file',
 			success: (uploadFileRes) => {
-				avatarUrl.value = "http://localhost:8088"+JSON.parse(uploadFileRes.data).data
-				loginModel.picture = "http://localhost:8088"+JSON.parse(uploadFileRes.data).data
+				avatarUrl.value = http.fileBaseUrl + JSON.parse(uploadFileRes.data).data
+				loginModel.picture = http.fileBaseUrl + JSON.parse(uploadFileRes.data).data
 				console.log(avatarUrl);
 			}
 		});
