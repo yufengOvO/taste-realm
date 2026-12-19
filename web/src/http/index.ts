@@ -6,7 +6,7 @@ import axios, {
 import { ElMessage } from 'element-plus';
 // 后端接口与文件地址（从 .env 读取）
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
-export const FILE_BASE_URL = (import.meta.env.VITE_FILE_BASE_URL || import.meta.env.VITE_API_TARGET || '').replace(/\/$/, '');
+export const FILE_BASE_URL = (import.meta.env.VITE_FILE_BASE_URL ?? import.meta.env.VITE_API_TARGET ?? '').replace(/\/$/, '');
 export const UPLOAD_IMAGE_URL = `${API_BASE_URL}/api/upload/uploadImage`;
 
 // axios请求配置

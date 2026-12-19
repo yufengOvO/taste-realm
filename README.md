@@ -7,6 +7,7 @@
 | `api/` | `yufengOvO/taste-realm-api` | Spring Boot 2.4.4 / Java 1.8 / MyBatis-Plus 3.4.2 / Druid / MySQL | `8088` | 8 |
 | `web/` | `yufengOvO/taste-realm-web` | Vue 3.4 / TypeScript 5.2 / Vite 5.1 / Element Plus / Pinia | `8080` | 40 |
 | `uni/` | `yufengOvO/taste-realm-mobile` | Vue 3.2 / uni-app 3.0 / Vite 4.0 / vk-uview-ui / uni-ui | H5 / 小程序 / App | 26 |
+| `deployment/` | — | Docker 多阶段构建 + Docker Compose (`mysql` / `api` / `web` / `uni`) | `8080` / `8081` / `8088` | — |
 
 ---
 
@@ -76,6 +77,14 @@
   npm run dev:mp-weixin  # 微信小程序
   npm run dev:app        # App
   ```
+
+### 4. 容器一键编排（`deployment/`）
+- 编辑已忽略提交的 `deployment/.env`（模板见 `deployment/.env.example`，**请务必修改默认数据库密码**）：
+  ```bash
+  cd deployment
+  docker compose up -d --build
+  ```
+- 详细说明见 `deployment/README.md`。
 
 ---
 

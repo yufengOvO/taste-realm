@@ -1,10 +1,10 @@
 // 后端根路径与静态资源路径（从 .env 读取，避免硬编码）
 const rawBaseUrl = import.meta.env.VITE_API_BASE_URL;
-if (!rawBaseUrl) {
+if (rawBaseUrl === undefined) {
     console.warn('[http] Missing VITE_API_BASE_URL in .env');
 }
 const baseUrl = (rawBaseUrl || '').replace(/\/$/, '');
-const fileBaseUrl = (import.meta.env.VITE_FILE_BASE_URL || baseUrl).replace(/\/$/, '');
+const fileBaseUrl = (import.meta.env.VITE_FILE_BASE_URL ?? baseUrl).replace(/\/$/, '');
 const uploadImageUrl = `${baseUrl}/api/upload/uploadImage`;
 
 const http = (options = {}) => {
