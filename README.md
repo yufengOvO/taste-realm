@@ -1,75 +1,114 @@
-# Taste Realm（味界探索）Monorepo
+# Taste Realm（味界探索）
 
-由 3 个原独立仓库合并而来，均保留完整 Git 提交历史：
-
-| 目录 | 原仓库 | 技术栈 | 默认端口 | 保留提交数 |
-|---|---|---|---|---|
-| `api/` | `yufengOvO/taste-realm-api` | Spring Boot 2.4.4 / Java 1.8 / MyBatis-Plus 3.4.2 / Druid / MySQL | `8088` | 8 |
-| `web/` | `yufengOvO/taste-realm-web` | Vue 3.4 / TypeScript 5.2 / Vite 5.1 / Element Plus / Pinia | `8080` | 40 |
-| `uni/` | `yufengOvO/taste-realm-mobile` | Vue 3.2 / uni-app 3.0 / Vite 4.0 / vk-uview-ui / uni-ui | H5 / 小程序 / App | 26 |
-| `deployment/` | — | Docker 多阶段构建 + Docker Compose (`mysql` / `api` / `web` / `uni`) | `8080` / `8081` / `8088` | — |
+**味界探索**全栈菜谱平台 Monorepo，整合后端服务、Web 管理后台、uni-app 跨平台客户端以及 Docker Compose 一键容器编排，保留各子模块完整 Git 提交历史。
 
 ---
 
-## 安全与 `.env` 环境变量配置
+## 项目架构与模块
 
-3 个模块均已接入 `.env` 配置并移除源码中的硬编码连接/凭据（所有 `.env` 已被 `.gitignore` 忽略，仅提交 `.env.example` 模板）：
+| 模块 | 说明 | 技术栈 | 默认端口 |
+|---|---|---|---|
+| [`api/`](./api) | 后端接口与文件上传服务 | Spring Boot 2.4.4 / Java 1.8 / MyBatis-Plus 3.4.2 / Druid / MySQL | `8088` |
+| [`web/`](./web) | Web 菜谱管理后台 | Vue 3.4 / TypeScript 5.2 / Vite 5.1 / Element Plus / Pinia | `8080` |
+| [`uni/`](./uni) | 跨平台客户端（H5 / 小程序 / App） | Vue 3.2 / uni-app 3.0 / Vite 4.0 / vk-uview-ui / uni-ui | `8081`（H5 容器） |
+| [`deployment/`](./deployment) | 容器镜像与编排配置 | Multi-stage Dockerfiles + Docker Compose (`mysql` / `api` / `web` / `uni`) | `8080` / `8081` / `8088` |
 
-### 1. `api/.env`（模板：`api/.env.example`）
-- Spring Boot 2.4 原生通过 `spring.config.import` 自动读取 `.env`（支持从项目根目录 `taste-realm/`、`taste-realm/api/` 或子模块目录启动）。
-- **注意**：按 Java `.properties` 格式解析，**值不要加引号**，路径用正斜杠 `/`。
+### 目录结构
+
+```text
+taste-realm/
+├── api/                        # Spring Boot 多模块后端（含 usedshop.sql 与 .env.example）
+│   ├── pom.xml
+│   ├── usedshop.sql
+│   ├── .env.example
+│   ├── shop-base-common/
+│   └── shop-base-web/
+├── web/                        # Vue 3 + TypeScript 管理后台（含 .env.example）
+├── uni/                        # uni-app 跨端应用（含 .env.example）
+├── deployment/                 # Docker 容器编排
+│   ├── docker-compose.yml
+│   ├── .env.example
+│   ├── README.md
+│   ├── docker/                 # api / web / uni 多阶段 Dockerfile
+│   ├── nginx/                  # web / uni 反向代理配置
+│   └── mysql/                  # MySQL 字符集与时区配置
+├── .dockerignore
+├── .gitignore
+└── README.md
+```
+
+---
+
+## 方式一：Docker Compose 一键部署（推荐）
+
+需要 Docker 与 Docker Compose v2。
+
+1. 复制并编辑部署环境变量（**请务必修改默认数据库密码**）：
+   ```bash
+   cd deployment
+   cp .env.example .env
+   ```
+2. 构建并启动全部容器（`mysql` → `api` → `web` / `uni` 按健康检查依次就绪）：
+   ```bash
+   docker compose up -d --build
+   ```
+3. 默认访问地址：
+   - **管理后台 (`web`)**：`http://localhost:8080`
+   - **移动端 H5 (`uni`)**：`http://localhost:8081`
+   - **后端 API (`api`)**：`http://localhost:8088`
+   - **MySQL (`mysql`)**：`127.0.0.1:3306`（首次启动自动导入 `api/usedshop.sql`）
+
+更多构建参数、备份与运维说明见 [`deployment/README.md`](./deployment/README.md)。
+
+---
+
+## 方式二：本地开发环境启动
+
+各模块均通过 `.env` 管理环境变量（所有 `.env` 文件已被 `.gitignore` 忽略，切勿提交真实密钥）。
+
+### 1. 后端 (`api/`)
+- **环境要求**：JDK 1.8+、Maven 3.6+、MySQL 5.7 / 8.0+
+- **初始化数据库**：创建数据库并导入 [`api/usedshop.sql`](./api/usedshop.sql)（仅含表结构）
+- **配置环境变量**：复制 `api/.env.example` 为 `api/.env` 并填写真实数据库连接与密码（Spring Boot 2.4 原生按 `.properties` 格式加载 `.env`，**值请勿加引号**，路径使用 `/`）：
   ```env
   SERVER_PORT=8088
   DB_URL=jdbc:mysql://localhost:3306/usedShop?useUnicode=true&characterEncoding=utf8&serverTimezone=GMT%2B8&zeroDateTimeBehavior=convertToNull&useSSL=false
   DB_USERNAME=root
   DB_PASSWORD=your_password
+  UPLOAD_PATH=D:/images/
+  UPLOAD_LOAD_PATH=file:D://images/
+  ```
+- **编译与启动**：
+  ```bash
+  cd api
+  mvn clean package
+  java -jar shop-base-web/shop-base-web/target/shop-base-web-1.0-SNAPSHOT.jar
   ```
 
-### 2. `web/.env`（模板：`web/.env.example`）
-- Vite 自动读取 `VITE_*` 变量，统一驱动开发代理、Axios `baseURL`、文件上传地址与静态文件前缀：
+### 2. Web 管理后台 (`web/`)
+- **环境要求**：Node.js >= 16、npm >= 8
+- **配置环境变量**：复制 `web/.env.example` 为 `web/.env`：
   ```env
   VITE_DEV_PORT=8080
   VITE_API_TARGET=http://localhost:8088
   VITE_API_BASE_URL=/api
   VITE_FILE_BASE_URL=http://localhost:8088
   ```
-
-### 3. `uni/.env`（模板：`uni/.env.example`）
-- uni-app（Vite 4）自动读取 `VITE_*` 变量，`src/common/http.js` 统一导出 `baseUrl`、`fileBaseUrl`、`uploadImageUrl` 供各页面复用：
-  ```env
-  VITE_API_BASE_URL=http://localhost:8088
-  VITE_FILE_BASE_URL=http://localhost:8088
-  ```
-
-> **安全提醒**：原 `api/` 仓库历史上存在硬编码公网数据库 IP、数据库密码及微信 `appSecret`，已在本 Monorepo 的工作区与全部本地 Git 历史中清理；但 GitHub 公开原仓库 `yufengOvO/taste-realm-api` 历史中仍可见旧凭据，建议尽快**轮换数据库密码与微信 `appSecret`**。
-
----
-
-## 各模块快速启动
-
-### 1. `api/`（后端，默认 `8088`）
-- 环境：JDK 1.8+、Maven 3.6+、MySQL 5.7/8.0+
-- 导入 `api/usedshop.sql`（仅含表结构，无种子数据）
-- 在 `api/.env` 填写数据库连接与密码
-- 构建与运行：
-  ```bash
-  cd api
-  mvn clean package
-  java -jar shop-base-web/shop-base-web/target/shop-base-web.jar
-  ```
-
-### 2. `web/`（管理后台，默认 `8080`）
-- 环境：Node.js >= 16、npm >= 8
-- 确认 `web/.env` 配置正确后运行：
+- **启动开发服务**：
   ```bash
   cd web
   npm install
   npm run dev
   ```
 
-### 3. `uni/`（跨平台移动端）
-- 环境：Node.js >= 14（或使用 HBuilderX）
-- 确认 `uni/.env` 配置正确后运行：
+### 3. 跨端移动端 (`uni/`)
+- **环境要求**：Node.js >= 14（或使用 HBuilderX）
+- **配置环境变量**：复制 `uni/.env.example` 为 `uni/.env`：
+  ```env
+  VITE_API_BASE_URL=http://localhost:8088
+  VITE_FILE_BASE_URL=http://localhost:8088
+  ```
+- **启动开发服务**：
   ```bash
   cd uni
   npm install
@@ -78,19 +117,18 @@
   npm run dev:app        # App
   ```
 
-### 4. 容器一键编排（`deployment/`）
-- 编辑已忽略提交的 `deployment/.env`（模板见 `deployment/.env.example`，**请务必修改默认数据库密码**）：
-  ```bash
-  cd deployment
-  docker compose up -d --build
-  ```
-- 详细说明见 `deployment/README.md`。
+---
+
+## 核心业务模块
+
+- **菜谱与分类**：菜谱发布/审核/上下架（`/api/goods`）、菜系分类（`/api/category`）、食材分类（`/api/ingredients`）、首页轮播（`/api/swiper`）
+- **用户与权限**：后台管理员与 RBAC 菜单权限（`/api/sysUser`、`/api/menu`）、移动端用户与收藏（`/api/wxUser`、`/api/userCollection`）
+- **媒体上传**：图片与视频上传接口（`/api/upload/uploadImage`），静态资源映射至 `/images/**`
 
 ---
 
-## 已知问题与检查备注
+## 开发注意事项
 
-1. **`api/` 存在未被引用的旧版重复目录**：根目录 `api/pom.xml` 实际构建的是内层 `shop-base-common/shop-base-common` 与 `shop-base-web/shop-base-web`；外层 `shop-base-common/src` 与 `shop-base-web/src` 为遗留旧代码。
-2. **库名大小写**：活跃 `application.yml` 默认库名为 `usedShop`，而 `usedshop.sql` 为小写 `usedshop`，在区分大小写的 Linux MySQL 上需统一。
-3. **安全与鉴权现状**：`api/` 暂未配置 CORS、`@Auth` 注解尚未接拦截器/切面、用户密码使用无盐 MD5。
-4. **大文件**：`uni/src/static/IMG_6088(20240215-184559).JPG` 体积约 7.40 MB。
+- **`api/` 模块目录**：Maven 根 `pom.xml` 实际构建内层 `shop-base-common/shop-base-common` 与 `shop-base-web/shop-base-web`。
+- **数据库名大小写**：`api/usedshop.sql` 使用小写库名 `usedshop`，在区分表名/库名大小写的 Linux MySQL 环境下请确保 `DB_URL` 中的库名与实际一致。
+- **跨端图片访问**：容器部署模式下 `web` 和 `uni`（H5）默认通过 Nginx 同源代理访问 `/images/**`；若微信小程序或 App 端需要读取后台写入数据库的图片地址，请将 `deployment/.env` 中的 `WEB_FILE_BASE_URL` 配置为公网可访问的后端域名。
