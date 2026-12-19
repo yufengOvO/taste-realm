@@ -1,5 +1,7 @@
 # Taste Realm（味界探索）
 
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
+
 **味界探索**全栈菜谱平台 Monorepo，整合后端服务、Web 管理后台、uni-app 跨平台客户端以及 Docker Compose 一键容器编排，保留各子模块完整 Git 提交历史。
 
 ---
@@ -132,3 +134,14 @@ taste-realm/
 - **`api/` 模块目录**：Maven 根 `pom.xml` 实际构建内层 `shop-base-common/shop-base-common` 与 `shop-base-web/shop-base-web`。
 - **数据库名大小写**：`api/usedshop.sql` 使用小写库名 `usedshop`，在区分表名/库名大小写的 Linux MySQL 环境下请确保 `DB_URL` 中的库名与实际一致。
 - **跨端图片访问**：容器部署模式下 `web` 和 `uni`（H5）默认通过 Nginx 同源代理访问 `/images/**`；若微信小程序或 App 端需要读取后台写入数据库的图片地址，请将 `deployment/.env` 中的 `WEB_FILE_BASE_URL` 配置为公网可访问的后端域名。
+
+---
+
+## 开源许可（License）
+
+Copyright © 2026 [yufengOvO](https://github.com/yufengOvO)
+
+本项目采用 **[GNU General Public License v3.0 (GPL-3.0)](./LICENSE)** 开源许可协议：
+- 使用、修改或再分发本项目时，**必须保留原作者版权与署名声明**，并清晰标明所作修改；
+- 基于本项目进行修改或二次开发并向外分发时，**衍生作品必须同样以 GPL-3.0 协议开源**；
+- 详见根目录 [`LICENSE`](./LICENSE) 文件。
