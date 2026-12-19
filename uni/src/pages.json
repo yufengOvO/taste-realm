@@ -1,0 +1,140 @@
+{
+	
+		"easycom": {
+			"autoscan": true,
+			"custom": {
+				// uni-ui 规则如下配置
+				"^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue"
+			}
+		},
+	"pages": [
+		{
+			"path": "pages/login/login",
+			"style": {
+				"navigationBarTitleText": "",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "首页",
+				"enablePullDownRefresh": true
+			}
+		},  {
+			"path": "pages/mine/mine",
+			"style": {
+				"navigationBarTitleText": "我的",
+				"enablePullDownRefresh": false
+			}
+
+		}, {
+			"path": "pages/write/write",
+			"style": {
+				"navigationBarTitleText": "创作",
+				"enablePullDownRefresh": false
+			}
+
+		}, {
+			"path": "pages/category/category",
+			"style": {
+				"navigationBarTitleText": "分类",
+				"enablePullDownRefresh": false
+			}
+		}, {
+			"path": "pages/register/register",
+			"style": {
+				"navigationBarTitleText": "",
+				"enablePullDownRefresh": false
+			}
+
+		}
+        ,{
+            "path" : "pages/search/search",
+            "style" :                                                                                    
+            {
+                "navigationBarTitleText": "搜索",
+                "enablePullDownRefresh": false
+            }
+            
+        }
+		,{
+		    "path" : "pages/details/details",
+		    "style" :                                                                                    
+		    {
+		        "navigationBarTitleText": "菜谱详情",
+		        "enablePullDownRefresh": false
+		    }
+		    
+		},
+		{
+			"path" : "pages/categorysearch/categorysearch",
+			"style" : 
+			{
+				"navigationBarTitleText" : "分类搜索"
+			}
+		},
+		{
+			"path" : "pages/collection/collection",
+			"style" : 
+			{
+				"navigationBarTitleText" : "收藏"
+			}
+		},
+		{
+			"path" : "pages/userwirter/userwirter",
+			"style" : 
+			{
+				"navigationBarTitleText" : "我的发布"
+			}
+		},
+		{
+			"path" : "pages/update_password/update_password",
+			"style" : 
+			{
+				"navigationBarTitleText" : "修改密码"
+			}
+		}
+    ],
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "uni-app",
+		"navigationBarBackgroundColor": "#d7d7d7",
+		"navigationBarBackgroundColor": "#d7d7d7",
+		"backgroundColor": "#F8F8F8"
+	},
+	// tabBar
+	"tabBar": {
+		"color": "#d7d7d7",
+		"selectedColor": "#000000",
+		"borderStyle": "white",
+		"backgroundColor": "#ffffff",
+		"list": [{
+				"pagePath": "pages/index/index",
+				"iconPath": "static/tab/shouye.png",
+				"selectedIconPath": "static/tab/shouye_select.png",
+				"text": "首页"
+			}, {
+				"pagePath": "pages/category/category",
+				"iconPath": "static/tab/fenlei.png",
+				"selectedIconPath": "static/tab/fenlei_select.png",
+				"text": "分类"
+			},
+			{
+				"pagePath": "pages/write/write",
+				"iconPath": "static/tab/chunagzu.png",
+				"selectedIconPath": "static/tab/chunagzu_select.png",
+				"text": "创作"
+			},
+			{
+				"pagePath": "pages/mine/mine",
+				"iconPath": "static/tab/me.png",
+				"selectedIconPath": "static/tab/me_select.png",
+				"text": "我的"
+			}
+
+		]
+	}
+
+}
