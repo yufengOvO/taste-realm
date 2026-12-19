@@ -2,6 +2,8 @@
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
 
+**简体中文** | [English](./README.en.md) | [日本語](./README.ja.md) | [繁體中文](./README.zh-TW.md)
+
 **味界探索**全栈菜谱平台 Monorepo，整合后端服务、Web 管理后台、uni-app 跨平台客户端以及 Docker Compose 一键容器编排，保留各子模块完整 Git 提交历史。
 
 ---
@@ -36,7 +38,11 @@ taste-realm/
 │   └── mysql/                  # MySQL 字符集与时区配置
 ├── .dockerignore
 ├── .gitignore
-└── README.md
+├── LICENSE
+├── README.md                   # 简体中文文档
+├── README.en.md                # English documentation
+├── README.ja.md                # 日本語ドキュメント
+└── README.zh-TW.md             # 繁體中文文件
 ```
 
 ---
