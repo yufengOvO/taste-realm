@@ -9,7 +9,6 @@
 <script setup lang="ts">
 import { collapseStore } from '@/store/collapse/index';
 import { computed } from 'vue';
-import { Expand, Fold } from "@element-plus/icons-vue";
 
 const store = collapseStore()
 const status = computed(() => {

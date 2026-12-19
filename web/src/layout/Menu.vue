@@ -26,7 +26,7 @@
 
 <script setup lang="ts">
 import MenuItem from './MenuItem.vue';
-import { ref, watch, computed, reactive } from "vue";
+import { ref, computed, reactive } from "vue";
 import { useRoute } from 'vue-router';
 import { collapseStore } from '@/store/collapse/index';
 import { userStore } from '@/store/user';

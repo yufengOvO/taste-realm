@@ -51,7 +51,6 @@ import { useRouter } from 'vue-router';
 import { Refresh, FullScreen } from '@element-plus/icons-vue';
 import Logout from "./Logout.vue";
 import Menu from './Menu.vue';
-import Collapse from './Collapse.vue';
 import BreadCrumb from './BreadCrumb.vue';
 import { collapseStore } from '@/store/collapse/index';
 
