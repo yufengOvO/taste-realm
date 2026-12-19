@@ -1,8 +1,8 @@
 # Taste Realm（味界探索）
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](../LICENSE)
 
-[简体中文](./README.md) | [English](./README.en.md) | [日本語](./README.ja.md) | **繁體中文**
+[简体中文](../README.md) | [English](./README.en.md) | [日本語](./README.ja.md) | **繁體中文**
 
 **味界探索**全端食譜平台 Monorepo，整合後端服務、Web 管理後台、uni-app 跨平台用戶端以及 Docker Compose 一鍵容器編排，保留各子模組完整的 Git 提交歷史。
 
@@ -12,10 +12,10 @@
 
 | 模組 | 說明 | 技術堆疊 | 預設埠號 |
 |---|---|---|---|
-| [`api/`](./api) | 後端 API 與檔案上傳服務 | Spring Boot 2.4.4 / Java 1.8 / MyBatis-Plus 3.4.2 / Druid / MySQL | `8088` |
-| [`web/`](./web) | Web 食譜管理後台 | Vue 3.4 / TypeScript 5.2 / Vite 5.1 / Element Plus / Pinia | `8080` |
-| [`uni/`](./uni) | 跨平台用戶端（H5 / 小程式 / App） | Vue 3.2 / uni-app 3.0 / Vite 4.0 / vk-uview-ui / uni-ui | `8081`（H5 容器） |
-| [`deployment/`](./deployment) | 容器映像與編排設定 | Multi-stage Dockerfiles + Docker Compose (`mysql` / `api` / `web` / `uni`) | `8080` / `8081` / `8088` |
+| [`api/`](../api) | 後端 API 與檔案上傳服務 | Spring Boot 2.4.4 / Java 1.8 / MyBatis-Plus 3.4.2 / Druid / MySQL | `8088` |
+| [`web/`](../web) | Web 食譜管理後台 | Vue 3.4 / TypeScript 5.2 / Vite 5.1 / Element Plus / Pinia | `8080` |
+| [`uni/`](../uni) | 跨平台用戶端（H5 / 小程式 / App） | Vue 3.2 / uni-app 3.0 / Vite 4.0 / vk-uview-ui / uni-ui | `8081`（H5 容器） |
+| [`deployment/`](../deployment) | 容器映像與編排設定 | Multi-stage Dockerfiles + Docker Compose (`mysql` / `api` / `web` / `uni`) | `8080` / `8081` / `8088` |
 
 ### 目錄結構
 
@@ -36,13 +36,14 @@ taste-realm/
 │   ├── docker/                 # api / web / uni 多階段 Dockerfile
 │   ├── nginx/                  # web / uni 反向代理設定
 │   └── mysql/                  # MySQL 字元集與時區設定
+├── doc/                        # 多語言 README 翻譯（EN / JA / ZH-TW）
+│   ├── README.en.md
+│   ├── README.ja.md
+│   └── README.zh-TW.md
 ├── .dockerignore
 ├── .gitignore
 ├── LICENSE
-├── README.md                   # 簡體中文文件
-├── README.en.md                # English documentation
-├── README.ja.md                # 日本語ドキュメント
-└── README.zh-TW.md             # 繁體中文文件
+└── README.md                   # 簡體中文文件
 ```
 
 ---
@@ -66,7 +67,7 @@ taste-realm/
    - **後端 API (`api`)**：`http://localhost:8088`
    - **MySQL (`mysql`)**：`127.0.0.1:3306`（首次啟動自動匯入 `api/usedshop.sql`）
 
-更多建置參數、備份與維運說明請參閱 [`deployment/README.md`](./deployment/README.md)。
+更多建置參數、備份與維運說明請參閱 [`deployment/README.md`](../deployment/README.md)。
 
 ---
 
@@ -76,7 +77,7 @@ taste-realm/
 
 ### 1. 後端 (`api/`)
 - **環境需求**：JDK 1.8+、Maven 3.6+、MySQL 5.7 / 8.0+
-- **初始化資料庫**：建立資料庫並匯入 [`api/usedshop.sql`](./api/usedshop.sql)（僅含資料表結構）
+- **初始化資料庫**：建立資料庫並匯入 [`api/usedshop.sql`](../api/usedshop.sql)（僅含資料表結構）
 - **設定環境變數**：複製 `api/.env.example` 為 `api/.env` 並填寫真實資料庫連線與密碼（Spring Boot 2.4 原生以 Java `.properties` 格式載入 `.env`，**數值請勿加上引號**，路徑請使用 `/`）：
   ```env
   SERVER_PORT=8088
@@ -147,7 +148,7 @@ taste-realm/
 
 Copyright © 2026 [yufengOvO](https://github.com/yufengOvO)
 
-本專案採用 **[GNU General Public License v3.0 (GPL-3.0)](./LICENSE)** 開源授權條款：
+本專案採用 **[GNU General Public License v3.0 (GPL-3.0)](../LICENSE)** 開源授權條款：
 - 使用、修改或再散佈本專案時，**必須保留原作者版權與署名聲明**，並清楚標示所作修改；
 - 基於本專案修改或二次開發並對外散佈時，**衍生作品必須同樣以 GPL-3.0 條款開源**；
-- 完整條款請參閱根目錄 [`LICENSE`](./LICENSE) 檔案。
+- 完整條款請參閱根目錄 [`LICENSE`](../LICENSE) 檔案。

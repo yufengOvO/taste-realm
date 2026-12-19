@@ -1,8 +1,8 @@
 # Taste Realm（味界探索）
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](../LICENSE)
 
-[简体中文](./README.md) | [English](./README.en.md) | **日本語** | [繁體中文](./README.zh-TW.md)
+[简体中文](../README.md) | [English](./README.en.md) | **日本語** | [繁體中文](./README.zh-TW.md)
 
 **Taste Realm（味界探索）** は、Spring Boot バックエンド、Vue 3 管理画面、uni-app マルチプラットフォームクライアント、および Docker Compose によるワンコマンド・コンテナオーケストレーションを統合したフルスタック・レシピプラットフォームのモノレポです（各モジュールの完全な Git コミット履歴を保持しています）。
 
@@ -12,10 +12,10 @@
 
 | モジュール | 説明 | 技術スタック | デフォルトポート |
 |---|---|---|---|
-| [`api/`](./api) | バックエンド API・メディアアップロード | Spring Boot 2.4.4 / Java 1.8 / MyBatis-Plus 3.4.2 / Druid / MySQL | `8088` |
-| [`web/`](./web) | Web レシピ管理画面 | Vue 3.4 / TypeScript 5.2 / Vite 5.1 / Element Plus / Pinia | `8080` |
-| [`uni/`](./uni) | マルチプラットフォームクライアント（H5 / ミニプログラム / App） | Vue 3.2 / uni-app 3.0 / Vite 4.0 / vk-uview-ui / uni-ui | `8081`（H5 コンテナ） |
-| [`deployment/`](./deployment) | コンテナイメージ・オーケストレーション設定 | マルチステージ Dockerfile + Docker Compose (`mysql` / `api` / `web` / `uni`) | `8080` / `8081` / `8088` |
+| [`api/`](../api) | バックエンド API・メディアアップロード | Spring Boot 2.4.4 / Java 1.8 / MyBatis-Plus 3.4.2 / Druid / MySQL | `8088` |
+| [`web/`](../web) | Web レシピ管理画面 | Vue 3.4 / TypeScript 5.2 / Vite 5.1 / Element Plus / Pinia | `8080` |
+| [`uni/`](../uni) | マルチプラットフォームクライアント（H5 / ミニプログラム / App） | Vue 3.2 / uni-app 3.0 / Vite 4.0 / vk-uview-ui / uni-ui | `8081`（H5 コンテナ） |
+| [`deployment/`](../deployment) | コンテナイメージ・オーケストレーション設定 | マルチステージ Dockerfile + Docker Compose (`mysql` / `api` / `web` / `uni`) | `8080` / `8081` / `8088` |
 
 ### ディレクトリ構成
 
@@ -36,13 +36,14 @@ taste-realm/
 │   ├── docker/                 # api / web / uni 用マルチステージ Dockerfile
 │   ├── nginx/                  # web / uni 用リバースプロキシ設定
 │   └── mysql/                  # MySQL 文字コード・タイムゾーン設定
+├── doc/                        # 多言語 README（EN / JA / ZH-TW）
+│   ├── README.en.md
+│   ├── README.ja.md
+│   └── README.zh-TW.md
 ├── .dockerignore
 ├── .gitignore
 ├── LICENSE
-├── README.md                   # 簡体字中国語
-├── README.en.md                # 英語
-├── README.ja.md                # 日本語
-└── README.zh-TW.md             # 繁体字中国語
+└── README.md                   # 簡体字中国語
 ```
 
 ---
@@ -66,7 +67,7 @@ Docker および Docker Compose v2 が必要です。
    - **バックエンド API (`api`)**：`http://localhost:8088`
    - **MySQL (`mysql`)**：`127.0.0.1:3306`（初回起動時に `api/usedshop.sql` を自動インポート）
 
-ビルド引数、バックアップ、運用コマンドの詳細は [`deployment/README.md`](./deployment/README.md) を参照してください。
+ビルド引数、バックアップ、運用コマンドの詳細は [`deployment/README.md`](../deployment/README.md) を参照してください。
 
 ---
 
@@ -76,7 +77,7 @@ Docker および Docker Compose v2 が必要です。
 
 ### 1. バックエンド (`api/`)
 - **動作要件**：JDK 1.8+、Maven 3.6+、MySQL 5.7 / 8.0+
-- **データベース初期化**：データベースを作成し、[`api/usedshop.sql`](./api/usedshop.sql)（テーブル定義のみ）をインポートします。
+- **データベース初期化**：データベースを作成し、[`api/usedshop.sql`](../api/usedshop.sql)（テーブル定義のみ）をインポートします。
 - **環境変数の設定**：`api/.env.example` を `api/.env` にコピーし、接続情報とパスワードを記入します（Spring Boot 2.4 は Java `.properties` 形式で `.env` を読み込むため、**値をクォートで囲まず**、パス区切りには `/` を使用してください）：
   ```env
   SERVER_PORT=8088
@@ -147,7 +148,7 @@ Docker および Docker Compose v2 が必要です。
 
 Copyright © 2026 [yufengOvO](https://github.com/yufengOvO)
 
-本プロジェクトは **[GNU General Public License v3.0 (GPL-3.0)](./LICENSE)** の下で公開されています：
+本プロジェクトは **[GNU General Public License v3.0 (GPL-3.0)](../LICENSE)** の下で公開されています：
 - 本プロジェクトの使用・改変・再配布を行う場合は、**原作者の著作権表示およびクレジット表記を必ず保持**し、変更点を明記する必要があります；
 - 本プロジェクトを基にした改変版や派生物を配布する場合は、**同様に GPL-3.0 ライセンスでソースコードを公開**する必要があります；
-- 詳細はルートディレクトリの [`LICENSE`](./LICENSE) を参照してください。
+- 詳細はルートディレクトリの [`LICENSE`](../LICENSE) を参照してください。
