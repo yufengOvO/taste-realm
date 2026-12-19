@@ -13,14 +13,20 @@ dist-ssr/
 unpackage/
 target/
 build/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+!**/src/main/**/build/
+!**/src/test/**/build/
 
 # Logs
-logs/
+logs
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+lerna-debug.log*
 
 # IDEs & OS
 .idea/
@@ -35,5 +41,16 @@ pnpm-debug.log*
 *.iml
 *.ipr
 *.iws
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
 .DS_Store
 Thumbs.db
