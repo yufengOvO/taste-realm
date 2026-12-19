@@ -1,0 +1,154 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  config-and-security:
+    name: Config, Compose & Security Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure no .env files are committed
+        run: |
+          TRACKED_ENV=$(git ls-files | grep -E '(^|/)\.env(\..+)?$' | grep -v '\.env\.example$' || true)
+          if [ -n "$TRACKED_ENV" ]; then
+            echo "::error::Sensitive .env file(s) committed to Git:"
+            echo "$TRACKED_ENV"
+            exit 1
+          fi
+          echo "PASS: No .env files committed."
+
+      - name: Scan tracked files for common secret patterns
+        run: |
+          if git grep -n -E 'wx[0-9a-fA-F]{16}|BEGIN [A-Z ]*PRIVATE KEY|AKID[A-Za-z0-9]{16,}|LTAI[A-Za-z0-9]{12,}|ghp_[A-Za-z0-9]{20,}|github_pat_' -- ':!.github/workflows/ci.yml'; then
+            echo "::error::Potential secret pattern detected in tracked files."
+            exit 1
+          fi
+          echo "PASS: No common secret patterns detected."
+
+      - name: Validate Docker Compose configuration
+        run: |
+          docker compose --env-file deployment/.env.example -f deployment/docker-compose.yml config --quiet
+          echo "PASS: deployment/docker-compose.yml is valid."
+
+      - name: Validate deploy script syntax
+        run: |
+          bash -n deployment/scripts/deploy.sh
+          echo "PASS: deployment/scripts/deploy.sh syntax OK."
+
+      - name: Verify relative links in README docs
+        run: |
+          python3 - <<'EOF'
+          import os, re, sys
+          docs = ["README.md", "doc/README.en.md", "doc/README.ja.md", "doc/README.zh-TW.md"]
+          broken = []
+          for md in docs:
+              if not os.path.isfile(md):
+                  broken.append((md, "<missing file>"))
+                  continue
+              base = os.path.dirname(os.path.abspath(md))
+              with open(md, encoding="utf-8") as f:
+                  text = f.read()
+              for rel in re.findall(r"\]\((\.\.?/[^)#]+)\)", text):
+                  if not os.path.exists(os.path.normpath(os.path.join(base, rel))):
+                      broken.append((md, rel))
+          if broken:
+              for md, rel in broken:
+                  print(f"::error file={md}::Broken relative link: {rel}")
+              sys.exit(1)
+          print("PASS: All README relative links verified.")
+          EOF
+
+  api-build:
+    name: Backend (Spring Boot / Maven)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
+          cache: maven
+
+      - name: Build and package backend JAR
+        run: |
+          mvn -B clean package -DskipTests
+          JAR_PATH=$(find shop-base-web/shop-base-web/target -maxdepth 1 -name 'shop-base-web-*.jar' ! -name '*.original' | head -n 1)
+          test -n "$JAR_PATH" && test -f "$JAR_PATH"
+          echo "Built JAR: $JAR_PATH"
+
+  web-build:
+    name: Admin Web (Vue 3 / Vite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check & build web
+        env:
+          VITE_API_BASE_URL: /api
+          VITE_FILE_BASE_URL: ""
+        run: |
+          npm run build
+          test -f dist/index.html
+
+  uni-build:
+    name: Mobile H5 (uni-app / Vite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: uni
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+          cache: npm
+          cache-dependency-path: uni/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build uni-app H5
+        env:
+          VITE_API_BASE_URL: ""
+          VITE_FILE_BASE_URL: ""
+        run: |
+          npm run build:h5
+          test -f dist/build/h5/index.html

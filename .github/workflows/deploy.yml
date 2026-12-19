@@ -1,0 +1,149 @@
+name: Deploy to Server
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      service:
+        description: "Target service to rebuild and deploy"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - api
+          - web
+          - uni
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Sync & Deploy via SSH
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    env:
+      SERVER_HOST: ${{ secrets.SERVER_HOST }}
+      SERVER_PORT: ${{ secrets.SERVER_PORT }}
+      SERVER_USER: ${{ secrets.SERVER_USER }}
+      SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+      SERVER_SSH_KNOWN_HOSTS: ${{ secrets.SERVER_SSH_KNOWN_HOSTS }}
+      SERVER_DEPLOY_PATH: ${{ secrets.SERVER_DEPLOY_PATH }}
+      DEPLOY_ENV_FILE: ${{ secrets.DEPLOY_ENV_FILE }}
+      TARGET_SERVICE: ${{ inputs.service || 'all' }}
+    steps:
+      - name: Check deployment secrets
+        id: check_secrets
+        run: |
+          MISSING=""
+          for var in SERVER_HOST SERVER_USER SERVER_SSH_KEY SERVER_DEPLOY_PATH; do
+            if [ -z "${!var:-}" ]; then
+              MISSING="${MISSING} ${var}"
+            fi
+          done
+
+          if [ -n "${MISSING}" ]; then
+            if [ "${{ github.event_name }}" = "workflow_run" ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              {
+                echo "### Deploy Skipped"
+                echo "Missing GitHub Actions secrets:${MISSING}"
+                echo "Configure them in **Settings → Secrets and variables → Actions** to enable automatic server deployment."
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            else
+              echo "::error::Missing required GitHub Actions secrets:${MISSING}"
+              exit 1
+            fi
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        if: steps.check_secrets.outputs.skip != 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Configure SSH client
+        if: steps.check_secrets.outputs.skip != 'true'
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SERVER_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          PORT="${SERVER_PORT:-22}"
+          if [ -n "${SERVER_SSH_KNOWN_HOSTS:-}" ]; then
+            printf '%s\n' "$SERVER_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            echo "::warning::SERVER_SSH_KNOWN_HOSTS is not set; fetching host key via ssh-keyscan."
+            ssh-keyscan -p "$PORT" -H "$SERVER_HOST" >> ~/.ssh/known_hosts
+          fi
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Sync repository files to server
+        if: steps.check_secrets.outputs.skip != 'true'
+        run: |
+          PORT="${SERVER_PORT:-22}"
+          SSH_OPTS="-i ~/.ssh/deploy_key -p ${PORT} -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
+          ssh ${SSH_OPTS} "${SERVER_USER}@${SERVER_HOST}" "mkdir -p '${SERVER_DEPLOY_PATH}'"
+
+          if ssh ${SSH_OPTS} "${SERVER_USER}@${SERVER_HOST}" "command -v rsync >/dev/null 2>&1"; then
+            echo "[INFO] Syncing files with rsync (preserving remote .env files)..."
+            rsync -az --delete \
+              -e "ssh ${SSH_OPTS}" \
+              --exclude='.git/' \
+              --exclude='.github/' \
+              --exclude='.env' \
+              --exclude='**/.env' \
+              --exclude='node_modules/' \
+              --exclude='**/node_modules/' \
+              --exclude='target/' \
+              --exclude='**/target/' \
+              --exclude='dist/' \
+              --exclude='**/dist/' \
+              --exclude='unpackage/' \
+              ./ "${SERVER_USER}@${SERVER_HOST}:${SERVER_DEPLOY_PATH}/"
+          else
+            echo "[INFO] rsync not found on remote server; streaming git archive via tar over SSH..."
+            git archive --format=tar.gz HEAD | ssh ${SSH_OPTS} "${SERVER_USER}@${SERVER_HOST}" "tar -xzf - -C '${SERVER_DEPLOY_PATH}'"
+          fi
+
+      - name: Upload optional deployment/.env from GitHub Secret
+        if: steps.check_secrets.outputs.skip != 'true' && env.DEPLOY_ENV_FILE != ''
+        run: |
+          PORT="${SERVER_PORT:-22}"
+          SSH_OPTS="-i ~/.ssh/deploy_key -p ${PORT} -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
+          printf '%s\n' "$DEPLOY_ENV_FILE" | ssh ${SSH_OPTS} "${SERVER_USER}@${SERVER_HOST}" "umask 077 && cat > '${SERVER_DEPLOY_PATH}/deployment/.env'"
+          echo "[INFO] Updated ${SERVER_DEPLOY_PATH}/deployment/.env from DEPLOY_ENV_FILE secret."
+
+      - name: Build and restart containers on server
+        if: steps.check_secrets.outputs.skip != 'true'
+        run: |
+          PORT="${SERVER_PORT:-22}"
+          SSH_OPTS="-i ~/.ssh/deploy_key -p ${PORT} -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
+          ssh ${SSH_OPTS} "${SERVER_USER}@${SERVER_HOST}" "bash '${SERVER_DEPLOY_PATH}/deployment/scripts/deploy.sh' '${TARGET_SERVICE}'"
+
+      - name: Write deployment summary
+        if: steps.check_secrets.outputs.skip != 'true'
+        run: |
+          {
+            echo "### Deployment Succeeded"
+            echo "- **Target service**: \`${TARGET_SERVICE}\`"
+            echo "- **Commit**: \`${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}\`"
+            echo "- **Triggered by**: \`${{ github.actor }}\` (\`${{ github.event_name }}\`)"
+            echo "- **Remote path**: \`${SERVER_DEPLOY_PATH}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Clean up SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/known_hosts
